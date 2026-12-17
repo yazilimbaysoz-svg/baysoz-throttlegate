@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "baysoz-throttlegate"
+version = "1.0.0"
+description = "Offline rate-limit, throttle and brute-force guard conformance oracle with adversarial witnesses and SARIF CI gates — Baysöz Labs <baysozlabs@proton.me>"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "Baysöz Labs", email = "baysozlabs@proton.me" }]
+keywords = [
+  "appsec",
+  "red-team",
+  "rate-limiting",
+  "throttling",
+  "brute-force",
+  "sarif",
+  "ci-gate",
+  "offline",
+  "baysöz-labs",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/yazilimbaysoz-svg/baysoz-throttlegate"
+Repository = "https://github.com/yazilimbaysoz-svg/baysoz-throttlegate"
+Issues = "https://github.com/yazilimbaysoz-svg/baysoz-throttlegate/issues"
+Maintainer = "mailto:baysozlabs@proton.me"
+
+[project.scripts]
+throttlegate = "baysoz_throttlegate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/baysoz_throttlegate"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "S", "B"]

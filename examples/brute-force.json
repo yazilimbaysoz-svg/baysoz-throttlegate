@@ -1,0 +1,154 @@
+{
+  "name": "brute-force-login",
+  "attribution": "Baysöz Labs <baysozlabs@proton.me>",
+  "guard": {
+    "trusted_proxies": [
+      "10.0.0.0/8"
+    ],
+    "client_ip_headers": [
+      "X-Forwarded-For",
+      "X-Real-IP"
+    ],
+    "forwarded_policy": "leftmost",
+    "honor_untrusted_forwarded": true,
+    "account_normalization": "raw",
+    "ip_normalization": "raw",
+    "emit_rate_limit_headers": true,
+    "emit_retry_after": false,
+    "enumeration_safe_responses": false
+  },
+  "limits": [
+    {
+      "route": "/login",
+      "algorithm": "sliding_window",
+      "threshold": 2,
+      "window_seconds": 60,
+      "key_fields": [
+        "client_ip",
+        "account"
+      ],
+      "nodes": 2,
+      "sync_mode": "none",
+      "check_then_increment": true,
+      "counter_ttl_seconds": 10
+    }
+  ],
+  "requests": [
+    {
+      "id": "req-001",
+      "route": "/login",
+      "ts": 0,
+      "peer": "10.0.1.5",
+      "headers": {
+        "X-Forwarded-For": "198.51.100.7"
+      },
+      "account": "username@example.com"
+    },
+    {
+      "id": "req-002",
+      "route": "/login",
+      "ts": 1,
+      "peer": "203.0.113.40",
+      "headers": {
+        "X-Forwarded-For": "198.51.100.7"
+      },
+      "account": "username@example.com"
+    },
+    {
+      "id": "req-003",
+      "route": "/login",
+      "ts": 2,
+      "peer": "203.0.113.40",
+      "headers": {
+        "X-Forwarded-For": [
+          "198.51.100.7",
+          "198.51.100.9"
+        ]
+      },
+      "account": "username@example.com"
+    },
+    {
+      "id": "req-004",
+      "route": "/login",
+      "ts": 3,
+      "peer": "10.0.1.5",
+      "headers": {
+        "X-Forwarded-For": "198.51.100.7"
+      },
+      "account": "username@example.com"
+    },
+    {
+      "id": "req-005",
+      "route": "/login",
+      "ts": 4,
+      "peer": "10.0.1.5",
+      "headers": {
+        "X-Forwarded-For": "::ffff:198.51.100.7"
+      },
+      "account": "username@example.com"
+    },
+    {
+      "id": "req-006",
+      "route": "/login",
+      "ts": 5,
+      "peer": "10.0.1.5",
+      "headers": {
+        "X-Forwarded-For": "198.51.100.7"
+      },
+      "account": "user.name+tag@example.com"
+    }
+  ],
+  "responses": [
+    {
+      "status": 401,
+      "headers": {
+        "RateLimit-Limit": "2",
+        "RateLimit-Remaining": "2"
+      },
+      "body": "invalid",
+      "latency_ms": 12
+    },
+    {
+      "status": 401,
+      "headers": {
+        "RateLimit-Limit": "2",
+        "RateLimit-Remaining": "1"
+      },
+      "body": "invalid",
+      "latency_ms": 14
+    },
+    {
+      "status": 401,
+      "headers": {
+        "RateLimit-Limit": "2",
+        "RateLimit-Remaining": "0"
+      },
+      "body": "invalid",
+      "latency_ms": 13
+    },
+    {
+      "status": 403,
+      "headers": {
+        "RateLimit-Limit": "2",
+        "RateLimit-Remaining": "0"
+      },
+      "body": "invalid",
+      "latency_ms": 15
+    },
+    {
+      "status": 401,
+      "headers": {
+        "RateLimit-Limit": "2",
+        "RateLimit-Remaining": "2"
+      },
+      "body": "invalid",
+      "latency_ms": 130
+    },
+    {
+      "status": 429,
+      "headers": {},
+      "body": "slow down",
+      "latency_ms": 4
+    }
+  ]
+}

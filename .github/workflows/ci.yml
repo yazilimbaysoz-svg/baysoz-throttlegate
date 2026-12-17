@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.13"
+      - name: Install project and test tooling
+        run: |
+          uv venv
+          uv pip install -e .
+          uv pip install pytest ruff semgrep
+      - name: Tests
+        run: uv run pytest -q
+      - name: Lint
+        run: uv run ruff check --select E,F,W,S,B .
+      - name: Security scan
+        run: uv run semgrep --config p/default --error .
+      - name: Embedded invariants
+        run: uv run throttlegate selftest
+      - name: Attribution check
+        run: uv run throttlegate --version | grep -F "Baysöz Labs <baysozlabs@proton.me>"
+
+# Baysöz Labs <baysozlabs@proton.me>
